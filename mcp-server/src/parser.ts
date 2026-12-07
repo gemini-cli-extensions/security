@@ -119,10 +119,12 @@ export function parseMarkdownToDict(content: string): Finding[] {
   // TODO: Implement safeguards such as input length limits and complexity checks on the markdown content before parsing.
   // Consider using a more robust markdown parser library if performance becomes an issue.
 
-  // Remove markdown bullet points (only at line start), markdown emphasis, and preserve hyphens/underscores in text
-  const cleanContent = content
-    .replace(/^\s*[\*\-]\s*/gm, '') // Remove bullet points at line start
-    .replace(/\*\*/g, ''); // Remove ** markdown
+  // Remove markdown bullet points (only at line start) and ** emphasis outside fenced code blocks.
+  // A fenced block never spans the start of the next finding, so an unclosed fence cannot swallow it.
+  const cleanContent = content.replace(
+    /```(?:(?!\n\s*[\*\-]?\s*\**Vulnerability\**:)[\s\S])*?```|^\s*[\*\-]\s*|\*\*/gm,
+    (match) => (match.startsWith('```') ? match : '')
+  );
   
   // Split by "Vulnerability:" preceded by newline
   const sections = cleanContent.split(/\n(?=#{1,6} |\s*Vulnerability:)/);
