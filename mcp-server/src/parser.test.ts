@@ -279,4 +279,83 @@ Recommendation: Use proper logging.
        results[0].sinkLocation?.endLine === null)
     ).toBe(true);
   });
+  it('should keep ** and leading - inside fenced code blocks', () => {
+    const mdContent = `
+Vulnerability: SQL Injection
+- **Severity**: High
+- **Source Location**: \`app.py:10\`
+- **Line Content**:
+\`\`\`python
+return run(query, **kwargs)
+\`\`\`
+- **Description**: Query built from user input.
+- **Recommendation**: Use a parameterized query.
+\`\`\`diff
+- cursor.execute(q % x)
++ cursor.execute(q, (x,))
+  limit = 2 ** 8
+\`\`\`
+    `;
+
+    const results = parseMarkdownToDict(mdContent);
+
+    expect(results).toHaveLength(1);
+    expect(results[0].severity).toBe('High');
+    expect(results[0].description).toBe('Query built from user input.');
+    expect(results[0].lineContent).toBe('return run(query, **kwargs)');
+    expect(results[0].recommendation).toBe('Use a parameterized query.');
+    expect(results[0].codeSuggestion).toBe(
+      '- cursor.execute(q % x)\n+ cursor.execute(q, (x,))\n  limit = 2 ** 8'
+    );
+  });
+
+  it('should strip markdown between code blocks of consecutive findings', () => {
+    const mdContent = `
+- **Vulnerability**: First Finding
+- **Severity**: High
+- **Recommendation**: Fix one.
+\`\`\`python
+f(**opts)
+\`\`\`
+
+- **Vulnerability**: Second Finding
+- **Severity**: Low
+- **Recommendation**: Fix two.
+\`\`\`python
+g(**opts)
+\`\`\`
+    `;
+
+    const results = parseMarkdownToDict(mdContent);
+
+    expect(results).toHaveLength(2);
+    expect(results[0].vulnerability).toBe('First Finding');
+    expect(results[0].codeSuggestion).toBe('f(**opts)');
+    expect(results[1].vulnerability).toBe('Second Finding');
+    expect(results[1].severity).toBe('Low');
+    expect(results[1].codeSuggestion).toBe('g(**opts)');
+  });
+  it('should not let an unclosed code block hide the next finding', () => {
+    const mdContent = `
+- **Vulnerability**: First Finding
+- **Severity**: High
+- **Recommendation**: Fix one.
+\`\`\`python
+f(x)
+
+- **Vulnerability**: Second Finding
+- **Severity**: Low
+- **Recommendation**: Fix two.
+\`\`\`python
+g(**opts)
+\`\`\`
+    `;
+
+    const results = parseMarkdownToDict(mdContent);
+
+    expect(results).toHaveLength(2);
+    expect(results[1].vulnerability).toBe('Second Finding');
+    expect(results[1].severity).toBe('Low');
+    expect(results[1].codeSuggestion).toBe('g(**opts)');
+  });
 });
