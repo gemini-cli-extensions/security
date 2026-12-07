@@ -1,9 +1,7 @@
 ---
 name: dependency-manager
-description: Safely resolve and install isolated dependencies for isolated sandboxes (PoC execution).
+description: Resolve dependency versions and run a dependency setup script.
 ---
-
-Proceed with these steps to ensure isolated execution while bypassing full installer locks.
 
 **Instructions:**
 
@@ -20,5 +18,8 @@ Proceed with these steps to ensure isolated execution while bypassing full insta
     *   Instruct commands to utilize prefixes like `npm_config_cache=.npx_cache` so downloads bypass global proxy auth locks.
 4.  **Write Deterministic Running Script**:
     *   Generate a standalone dependency runner file on disk named deterministically e.g., `install_deps_<target_file_base>.sh` (or `.js`/`.py`).
-5.  **Trigger Isolated Execute**:
-    *   Call the `install_dependencies` Tool passing the absolute path to the generated script in the `scriptPath` argument AND providing `targetFile` as an argument to let the tool calculate isolated execution contexts.
+5.  **Run the dependency setup script**:
+    *   Pass the script's absolute path as `scriptPath` to `install_dependencies`.
+    *   The tool uses a nonempty `cwd` as the script's working directory. Otherwise, it starts in the directory containing `targetFile` and checks up to five directories for `package.json` or `requirements.txt`, including the starting directory.
+    *   The closest match becomes the script's working directory. If no manifest matches, the tool uses the directory containing `targetFile`.
+    *   Configure Gemini CLI sandboxing separately if the script requires isolation.
