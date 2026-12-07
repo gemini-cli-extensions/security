@@ -44,7 +44,11 @@ export function getAuditScope(base?: string, head?: string): string {
 
     // Add commit range if both base and head are provided
     if (base !== undefined && head !== undefined) {
-        args.push(base, head);
+        args.push('--end-of-options', base, head);
+    }
+    // Compare the working tree against base if only base is provided
+    else if (base !== undefined) {
+        args.push('--end-of-options', base);
     }
     // Otherwise, if this is a GitHub repository, use origin/HEAD as the base
     else if (isGitHubRepository()) {
