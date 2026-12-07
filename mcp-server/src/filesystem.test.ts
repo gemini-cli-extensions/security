@@ -106,6 +106,27 @@ describe('filesystem', () => {
     execSync('git checkout master || git checkout main');
   });
 
+  it('should diff the working tree against base when only base is specified', () => {
+    fs.writeFileSync('base-only.txt', 'base only content');
+    execSync('git add base-only.txt');
+    execSync('git commit -m "base only commit"');
+
+    const diff = getAuditScope('HEAD~1');
+
+    expect(diff).toContain('diff --git a/base-only.txt b/base-only.txt');
+    expect(diff).toContain('+base only content');
+  });
+
+  it('should not pass base or head to git as options', () => {
+    const outputFile = path.join(tempDir, 'injected.txt');
+
+    getAuditScope(`--output=${outputFile}`, 'HEAD');
+    getAuditScope('HEAD', `--output=${outputFile}`);
+    getAuditScope(`--output=${outputFile}`);
+
+    expect(fs.existsSync(outputFile)).toBe(false);
+  });
+
   it('should return the correct line count for a list of files', () => {
     fs.writeFileSync('file1.ts', 'line1\nline2\nline3\n'); // 3 newlines
     fs.writeFileSync('file2.ts', 'line1\nline2'); // 1 newline
