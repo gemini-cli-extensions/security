@@ -77,4 +77,23 @@ describe('getSecurityPatchContextMessages', () => {
 
     expect(content).toContain('Error reading file: Access denied');
   });
+
+  it('should load Prototype Pollution knowledge when requested', async () => {
+    knowledgeMocks.loadKnowledge.mockResolvedValue('# Prototype Pollution Remediation');
+    fsMocks.readFile.mockResolvedValue('function merge(a, b) { for (const k in b) a[k] = b[k]; }');
+
+    const args: SecurityPatchContextArgs = {
+      vulnerability: VulnerabilityType.PrototypePollution,
+      filePath: '/app/merge.ts',
+      pocFilePath: '',
+      vulnerabilityContext: 'Line 1: Unchecked recursive merge',
+    };
+
+    const result = await getSecurityPatchContextMessages(args);
+    const content = result.content[0].text;
+
+    expect(knowledgeMocks.loadKnowledge).toHaveBeenCalledWith(VulnerabilityType.PrototypePollution);
+    expect(content).toContain('# Prototype Pollution Remediation');
+    expect(content).toContain('Line 1: Unchecked recursive merge');
+  });
 });

@@ -13,4 +13,10 @@ describe('loadKnowledge Integration', () => {
     expect(content).toContain('# Path Traversal Remediation');
     expect(content).toContain('Secure Coding Patterns');
   });
+
+  it('should load the actual Prototype Pollution knowledge base file', async () => {
+    const content = await loadKnowledge(VulnerabilityType.PrototypePollution);
+    expect(content).toContain('# Prototype Pollution Remediation');
+    expect(content).toContain('Secure Coding Patterns');
+  });
 });
