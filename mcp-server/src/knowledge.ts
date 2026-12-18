@@ -11,6 +11,7 @@ import { fileURLToPath } from 'url';
 export enum VulnerabilityType {
   ScanDeps = 'scan_deps',
   PathTraversal = 'path_traversal',
+  PrototypePollution = 'prototype_pollution',
   Other = 'other',
 }
 
