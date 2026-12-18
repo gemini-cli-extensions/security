@@ -3,7 +3,7 @@
   "type": "module",
   "main": "dist/index.js",
   "scripts": {
-    "build": "tsc && cp -R src/knowledge dist/",
+    "build": "tsc && node -e \"require('node:fs').cpSync('src/knowledge', 'dist/knowledge', { recursive: true })\"",
     "dev": "tsc --watch",
     "start": "node dist/index.js",
     "test": "vitest",
